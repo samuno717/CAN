@@ -1,0 +1,586 @@
+{
+    "persistence_k": 10,
+    "scenarios": {
+        "dos": {
+            "attack_windows": 10063,
+            "benign_windows": 886467,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.8904230837316339,
+                    "recall": 0.9997018781675445,
+                    "f1_score": 0.9419034689387201,
+                    "false_positive_rate": 0.001396555088909119,
+                    "true_negatives": 885229,
+                    "false_positives": 1238,
+                    "false_negatives": 3,
+                    "true_positives": 10060
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9893690323850772,
+                    "recall": 0.9988075126701779,
+                    "f1_score": 0.9940658688557017,
+                    "false_positive_rate": 0.00012183194636686983,
+                    "true_negatives": 886359,
+                    "false_positives": 108,
+                    "false_negatives": 12,
+                    "true_positives": 10051
+                },
+                "per_attack": {
+                    "dos": {
+                        "display_name": "DoS",
+                        "attack_windows": 10063,
+                        "mean_mse": 0.10390537232160568,
+                        "raw_recall": 0.9997018781675445,
+                        "persistence_recall": 0.9988075126701779
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.9136566281503048,
+                    "recall": 0.9979131471728113,
+                    "f1_score": 0.9539279946803458,
+                    "false_positive_rate": 0.0010705418250199952,
+                    "true_negatives": 885518,
+                    "false_positives": 949,
+                    "false_negatives": 21,
+                    "true_positives": 10042
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 1.0,
+                    "recall": 0.9970187816754447,
+                    "f1_score": 0.9985071656050956,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 886467,
+                    "false_positives": 0,
+                    "false_negatives": 30,
+                    "true_positives": 10033
+                },
+                "per_attack": {
+                    "dos": {
+                        "display_name": "DoS",
+                        "attack_windows": 10063,
+                        "mean_mse": 0.2702646553516388,
+                        "raw_recall": 0.9979131471728113,
+                        "persistence_recall": 0.9970187816754447
+                    }
+                }
+            },
+            "delta_f1_persistence": -0.00444
+        },
+        "replay": {
+            "attack_windows": 30065,
+            "benign_windows": 871465,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9625724997596693,
+                    "recall": 0.9991352070513887,
+                    "f1_score": 0.9805131218174696,
+                    "false_positive_rate": 0.0013402718410951673,
+                    "true_negatives": 870297,
+                    "false_positives": 1168,
+                    "false_negatives": 26,
+                    "true_positives": 30039
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9979396517346804,
+                    "recall": 0.9988358556461001,
+                    "f1_score": 0.9983875525707732,
+                    "false_positive_rate": 7.114456690744894e-05,
+                    "true_negatives": 871403,
+                    "false_positives": 62,
+                    "false_negatives": 35,
+                    "true_positives": 30030
+                },
+                "per_attack": {
+                    "replay": {
+                        "display_name": "Replay",
+                        "attack_windows": 30065,
+                        "mean_mse": 0.07795533537864685,
+                        "raw_recall": 0.9991352070513887,
+                        "persistence_recall": 0.9988358556461001
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.0255885363357216,
+                    "recall": 0.0008315316813570597,
+                    "f1_score": 0.0016107209587011143,
+                    "false_positive_rate": 0.0010924133499337324,
+                    "true_negatives": 870513,
+                    "false_positives": 952,
+                    "false_negatives": 30040,
+                    "true_positives": 25
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 871465,
+                    "false_positives": 0,
+                    "false_negatives": 30065,
+                    "true_positives": 0
+                },
+                "per_attack": {
+                    "replay": {
+                        "display_name": "Replay",
+                        "attack_windows": 30065,
+                        "mean_mse": 0.05968869850039482,
+                        "raw_recall": 0.0008315316813570597,
+                        "persistence_recall": 0.0
+                    }
+                }
+            },
+            "delta_f1_persistence": 0.99839
+        },
+        "payload": {
+            "attack_windows": 8040,
+            "benign_windows": 878490,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.020712510356255178,
+                    "recall": 0.003109452736318408,
+                    "f1_score": 0.005407159078620094,
+                    "false_positive_rate": 0.0013454905576614417,
+                    "true_negatives": 877308,
+                    "false_positives": 1182,
+                    "false_negatives": 8015,
+                    "true_positives": 25
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "false_positive_rate": 7.057564684856971e-05,
+                    "true_negatives": 878428,
+                    "false_positives": 62,
+                    "false_negatives": 8040,
+                    "true_positives": 0
+                },
+                "per_attack": {
+                    "payload": {
+                        "display_name": "Payload",
+                        "attack_windows": 8040,
+                        "mean_mse": 0.02044505812227726,
+                        "raw_recall": 0.003109452736318408,
+                        "persistence_recall": 0.0
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.0062827225130890054,
+                    "recall": 0.0007462686567164179,
+                    "f1_score": 0.0013340744858254586,
+                    "false_positive_rate": 0.0010802627235369782,
+                    "true_negatives": 877541,
+                    "false_positives": 949,
+                    "false_negatives": 8034,
+                    "true_positives": 6
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 878490,
+                    "false_positives": 0,
+                    "false_negatives": 8040,
+                    "true_positives": 0
+                },
+                "per_attack": {
+                    "payload": {
+                        "display_name": "Payload",
+                        "attack_windows": 8040,
+                        "mean_mse": 0.067280113697052,
+                        "raw_recall": 0.0007462686567164179,
+                        "persistence_recall": 0.0
+                    }
+                }
+            },
+            "delta_f1_persistence": 0.0
+        },
+        "frequency": {
+            "attack_windows": 10106,
+            "benign_windows": 878500,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.8947601737742708,
+                    "recall": 0.9986146843459331,
+                    "f1_score": 0.9438391395838205,
+                    "false_positive_rate": 0.0013511667615253272,
+                    "true_negatives": 877313,
+                    "false_positives": 1187,
+                    "false_negatives": 14,
+                    "true_positives": 10092
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9938886150813209,
+                    "recall": 0.9977241242826044,
+                    "f1_score": 0.9958026764110415,
+                    "false_positive_rate": 7.057484348321001e-05,
+                    "true_negatives": 878438,
+                    "false_positives": 62,
+                    "false_negatives": 23,
+                    "true_positives": 10083
+                },
+                "per_attack": {
+                    "frequency": {
+                        "display_name": "Frequency",
+                        "attack_windows": 10106,
+                        "mean_mse": 0.09762106090784073,
+                        "raw_recall": 0.9986146843459331,
+                        "persistence_recall": 0.9977241242826044
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.8905117883841288,
+                    "recall": 0.7661785078171384,
+                    "f1_score": 0.8236795915110898,
+                    "false_positive_rate": 0.0010836653386454183,
+                    "true_negatives": 877548,
+                    "false_positives": 952,
+                    "false_negatives": 2363,
+                    "true_positives": 7743
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 1.0,
+                    "recall": 0.3713635464080744,
+                    "f1_score": 0.5415975178584314,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 878500,
+                    "false_positives": 0,
+                    "false_negatives": 6353,
+                    "true_positives": 3753
+                },
+                "per_attack": {
+                    "frequency": {
+                        "display_name": "Frequency",
+                        "attack_windows": 10106,
+                        "mean_mse": 0.15536148846149445,
+                        "raw_recall": 0.7661785078171384,
+                        "persistence_recall": 0.3713635464080744
+                    }
+                }
+            },
+            "delta_f1_persistence": 0.45421
+        },
+        "fuzzing": {
+            "attack_windows": 12740,
+            "benign_windows": 877290,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9143555108492599,
+                    "recall": 0.9989010989010989,
+                    "f1_score": 0.9547602970965565,
+                    "false_positive_rate": 0.0013587297244924712,
+                    "true_negatives": 876098,
+                    "false_positives": 1192,
+                    "false_negatives": 14,
+                    "true_positives": 12726
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9951482901635496,
+                    "recall": 0.9981946624803768,
+                    "f1_score": 0.9966691484776049,
+                    "false_positive_rate": 7.067218365648759e-05,
+                    "true_negatives": 877228,
+                    "false_positives": 62,
+                    "false_negatives": 23,
+                    "true_positives": 12717
+                },
+                "per_attack": {
+                    "fuzzing": {
+                        "display_name": "Fuzzing",
+                        "attack_windows": 12740,
+                        "mean_mse": 2.106282949447632,
+                        "raw_recall": 0.9989010989010989,
+                        "persistence_recall": 0.9981946624803768
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.9301265077964107,
+                    "recall": 0.9926216640502354,
+                    "f1_score": 0.9603584447144593,
+                    "false_positive_rate": 0.0010828802334461808,
+                    "true_negatives": 876340,
+                    "false_positives": 950,
+                    "false_negatives": 94,
+                    "true_positives": 12646
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 1.0,
+                    "recall": 0.9902668759811617,
+                    "f1_score": 0.9951096387442815,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 877290,
+                    "false_positives": 0,
+                    "false_negatives": 124,
+                    "true_positives": 12616
+                },
+                "per_attack": {
+                    "fuzzing": {
+                        "display_name": "Fuzzing",
+                        "attack_windows": 12740,
+                        "mean_mse": 0.21614189445972443,
+                        "raw_recall": 0.9926216640502354,
+                        "persistence_recall": 0.9902668759811617
+                    }
+                }
+            },
+            "delta_f1_persistence": 0.00156
+        },
+        "suspension": {
+            "attack_windows": 7552,
+            "benign_windows": 878457,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.8633604398121636,
+                    "recall": 0.998146186440678,
+                    "f1_score": 0.9258736105140332,
+                    "false_positive_rate": 0.0013580630582942592,
+                    "true_negatives": 877264,
+                    "false_positives": 1193,
+                    "false_negatives": 14,
+                    "true_positives": 7538
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9918324331445132,
+                    "recall": 0.9969544491525424,
+                    "f1_score": 0.9943868454071189,
+                    "false_positive_rate": 7.057829808402688e-05,
+                    "true_negatives": 878395,
+                    "false_positives": 62,
+                    "false_negatives": 23,
+                    "true_positives": 7529
+                },
+                "per_attack": {
+                    "suspension": {
+                        "display_name": "Suspension",
+                        "attack_windows": 7552,
+                        "mean_mse": 0.08823651075363159,
+                        "raw_recall": 0.998146186440678,
+                        "persistence_recall": 0.9969544491525424
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.8663744343891403,
+                    "recall": 0.8113082627118644,
+                    "f1_score": 0.8379376367614879,
+                    "false_positive_rate": 0.0010757498659581515,
+                    "true_negatives": 877512,
+                    "false_positives": 945,
+                    "false_negatives": 1425,
+                    "true_positives": 6127
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 1.0,
+                    "recall": 0.5394597457627118,
+                    "f1_score": 0.7008429382418716,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 878457,
+                    "false_positives": 0,
+                    "false_negatives": 3478,
+                    "true_positives": 4074
+                },
+                "per_attack": {
+                    "suspension": {
+                        "display_name": "Suspension",
+                        "attack_windows": 7552,
+                        "mean_mse": 0.1584465056657791,
+                        "raw_recall": 0.8113082627118644,
+                        "persistence_recall": 0.5394597457627118
+                    }
+                }
+            },
+            "delta_f1_persistence": 0.29354
+        },
+        "multi": {
+            "attack_windows": 46603,
+            "benign_windows": 856597,
+            "ae_lstm": {
+                "threshold": 0.04584939947724347,
+                "raw": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.969499172086103,
+                    "recall": 0.8668969808810592,
+                    "f1_score": 0.9153318077803204,
+                    "false_positive_rate": 0.0014837782527839813,
+                    "true_negatives": 855326,
+                    "false_positives": 1271,
+                    "false_negatives": 6203,
+                    "true_positives": 40400
+                },
+                "persistence_filtered": {
+                    "threshold": 0.04584939947724347,
+                    "precision": 0.9962042274486455,
+                    "recall": 0.8616398085960131,
+                    "f1_score": 0.9240487395151362,
+                    "false_positive_rate": 0.0001786137471880009,
+                    "true_negatives": 856444,
+                    "false_positives": 153,
+                    "false_negatives": 6448,
+                    "true_positives": 40155
+                },
+                "per_attack": {
+                    "dos": {
+                        "display_name": "DoS",
+                        "attack_windows": 8063,
+                        "mean_mse": 0.09699737280607224,
+                        "raw_recall": 0.9991318367853156,
+                        "persistence_recall": 0.9980156269378643
+                    },
+                    "replay": {
+                        "display_name": "Replay",
+                        "attack_windows": 10063,
+                        "mean_mse": 0.07658043503761292,
+                        "raw_recall": 0.9926463281327635,
+                        "persistence_recall": 0.9728709132465467
+                    },
+                    "payload": {
+                        "display_name": "Payload",
+                        "attack_windows": 6058,
+                        "mean_mse": 0.02036660723388195,
+                        "raw_recall": 0.0004952129415648729,
+                        "persistence_recall": 0.0
+                    },
+                    "frequency": {
+                        "display_name": "Frequency",
+                        "attack_windows": 7613,
+                        "mean_mse": 0.09876174479722977,
+                        "raw_recall": 0.9956653093392881,
+                        "persistence_recall": 0.9944831209772758
+                    },
+                    "fuzzing": {
+                        "display_name": "Fuzzing",
+                        "attack_windows": 9124,
+                        "mean_mse": 1.0566134452819824,
+                        "raw_recall": 0.998903989478299,
+                        "persistence_recall": 0.9974791758000877
+                    },
+                    "suspension": {
+                        "display_name": "Suspension",
+                        "attack_windows": 5682,
+                        "mean_mse": 0.0865846499800682,
+                        "raw_recall": 0.9957761351636748,
+                        "persistence_recall": 0.9936642027455121
+                    }
+                }
+            },
+            "isolation_forest": {
+                "threshold": 0.14313634407520318,
+                "raw": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 0.96851462305761,
+                    "recall": 0.6125356736690771,
+                    "f1_score": 0.7504502017692601,
+                    "false_positive_rate": 0.0010833565842514041,
+                    "true_negatives": 855669,
+                    "false_positives": 928,
+                    "false_negatives": 18057,
+                    "true_positives": 28546
+                },
+                "persistence_filtered": {
+                    "threshold": 0.14313634407520318,
+                    "precision": 1.0,
+                    "recall": 0.5249447460463919,
+                    "f1_score": 0.6884770709330632,
+                    "false_positive_rate": 0.0,
+                    "true_negatives": 856597,
+                    "false_positives": 0,
+                    "false_negatives": 22139,
+                    "true_positives": 24464
+                },
+                "per_attack": {
+                    "dos": {
+                        "display_name": "DoS",
+                        "attack_windows": 8063,
+                        "mean_mse": 0.26997148990631104,
+                        "raw_recall": 0.9976435569887139,
+                        "persistence_recall": 0.9965273471412626
+                    },
+                    "replay": {
+                        "display_name": "Replay",
+                        "attack_windows": 10063,
+                        "mean_mse": 0.0637795701622963,
+                        "raw_recall": 0.0013912352181258073,
+                        "persistence_recall": 0.0
+                    },
+                    "payload": {
+                        "display_name": "Payload",
+                        "attack_windows": 6058,
+                        "mean_mse": 0.06593360006809235,
+                        "raw_recall": 0.0001650709805216243,
+                        "persistence_recall": 0.0
+                    },
+                    "frequency": {
+                        "display_name": "Frequency",
+                        "attack_windows": 7613,
+                        "mean_mse": 0.1655181497335434,
+                        "raw_recall": 0.8834887692105609,
+                        "persistence_recall": 0.6445553658216209
+                    },
+                    "fuzzing": {
+                        "display_name": "Fuzzing",
+                        "attack_windows": 9124,
+                        "mean_mse": 0.21785180270671844,
+                        "raw_recall": 0.9915607189829022,
+                        "persistence_recall": 0.9890398947829899
+                    },
+                    "suspension": {
+                        "display_name": "Suspension",
+                        "attack_windows": 5682,
+                        "mean_mse": 0.15690070390701294,
+                        "raw_recall": 0.8296374516015488,
+                        "persistence_recall": 0.43963393171418513
+                    }
+                }
+            },
+            "delta_f1_persistence": 0.23557
+        }
+    }
+}

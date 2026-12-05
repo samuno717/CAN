@@ -1,0 +1,44 @@
+{
+    "scenario": "fuzzing",
+    "threshold": 0.04584939947724347,
+    "persistence_k": 10,
+    "total_windows": 890030,
+    "attack_windows": 12740,
+    "benign_windows": 877290,
+    "error_summary": {
+        "benign_mean_mse": 0.018242932856082916,
+        "attack_mean_mse": 2.106282949447632,
+        "attack_max_mse": 10.949034690856934
+    },
+    "per_attack": {
+        "fuzzing": {
+            "display_name": "Fuzzing",
+            "attack_windows": 12740,
+            "mean_mse": 2.106282949447632,
+            "raw_recall": 0.9989010989010989,
+            "persistence_recall": 0.9981946624803768
+        }
+    },
+    "raw": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.9143555108492599,
+        "recall": 0.9989010989010989,
+        "f1_score": 0.9547602970965565,
+        "false_positive_rate": 0.0013587297244924712,
+        "true_negatives": 876098,
+        "false_positives": 1192,
+        "false_negatives": 14,
+        "true_positives": 12726
+    },
+    "persistence_filtered": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.9951482901635496,
+        "recall": 0.9981946624803768,
+        "f1_score": 0.9966691484776049,
+        "false_positive_rate": 7.067218365648759e-05,
+        "true_negatives": 877228,
+        "false_positives": 62,
+        "false_negatives": 23,
+        "true_positives": 12717
+    }
+}

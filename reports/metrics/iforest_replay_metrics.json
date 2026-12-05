@@ -1,0 +1,44 @@
+{
+    "scenario": "iforest_replay",
+    "threshold": 0.14313634407520318,
+    "persistence_k": 10,
+    "total_windows": 901530,
+    "attack_windows": 30065,
+    "benign_windows": 871465,
+    "error_summary": {
+        "benign_mean_mse": 0.06686901301145554,
+        "attack_mean_mse": 0.05968869850039482,
+        "attack_max_mse": 0.17398393154144287
+    },
+    "per_attack": {
+        "replay": {
+            "display_name": "Replay",
+            "attack_windows": 30065,
+            "mean_mse": 0.05968869850039482,
+            "raw_recall": 0.0008315316813570597,
+            "persistence_recall": 0.0
+        }
+    },
+    "raw": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.0255885363357216,
+        "recall": 0.0008315316813570597,
+        "f1_score": 0.0016107209587011143,
+        "false_positive_rate": 0.0010924133499337324,
+        "true_negatives": 870513,
+        "false_positives": 952,
+        "false_negatives": 30040,
+        "true_positives": 25
+    },
+    "persistence_filtered": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "false_positive_rate": 0.0,
+        "true_negatives": 871465,
+        "false_positives": 0,
+        "false_negatives": 30065,
+        "true_positives": 0
+    }
+}

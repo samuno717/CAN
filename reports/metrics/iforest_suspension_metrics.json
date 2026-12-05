@@ -1,0 +1,44 @@
+{
+    "scenario": "iforest_suspension",
+    "threshold": 0.14313634407520318,
+    "persistence_k": 10,
+    "total_windows": 886009,
+    "attack_windows": 7552,
+    "benign_windows": 878457,
+    "error_summary": {
+        "benign_mean_mse": 0.06670442223548889,
+        "attack_mean_mse": 0.1584465056657791,
+        "attack_max_mse": 0.21897809207439423
+    },
+    "per_attack": {
+        "suspension": {
+            "display_name": "Suspension",
+            "attack_windows": 7552,
+            "mean_mse": 0.1584465056657791,
+            "raw_recall": 0.8113082627118644,
+            "persistence_recall": 0.5394597457627118
+        }
+    },
+    "raw": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.8663744343891403,
+        "recall": 0.8113082627118644,
+        "f1_score": 0.8379376367614879,
+        "false_positive_rate": 0.0010757498659581515,
+        "true_negatives": 877512,
+        "false_positives": 945,
+        "false_negatives": 1425,
+        "true_positives": 6127
+    },
+    "persistence_filtered": {
+        "threshold": 0.14313634407520318,
+        "precision": 1.0,
+        "recall": 0.5394597457627118,
+        "f1_score": 0.7008429382418716,
+        "false_positive_rate": 0.0,
+        "true_negatives": 878457,
+        "false_positives": 0,
+        "false_negatives": 3478,
+        "true_positives": 4074
+    }
+}

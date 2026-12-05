@@ -1,0 +1,44 @@
+{
+    "scenario": "replay",
+    "threshold": 0.04584939947724347,
+    "persistence_k": 10,
+    "total_windows": 901530,
+    "attack_windows": 30065,
+    "benign_windows": 871465,
+    "error_summary": {
+        "benign_mean_mse": 0.018241943791508675,
+        "attack_mean_mse": 0.07795533537864685,
+        "attack_max_mse": 0.1061539426445961
+    },
+    "per_attack": {
+        "replay": {
+            "display_name": "Replay",
+            "attack_windows": 30065,
+            "mean_mse": 0.07795533537864685,
+            "raw_recall": 0.9991352070513887,
+            "persistence_recall": 0.9988358556461001
+        }
+    },
+    "raw": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.9625724997596693,
+        "recall": 0.9991352070513887,
+        "f1_score": 0.9805131218174696,
+        "false_positive_rate": 0.0013402718410951673,
+        "true_negatives": 870297,
+        "false_positives": 1168,
+        "false_negatives": 26,
+        "true_positives": 30039
+    },
+    "persistence_filtered": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.9979396517346804,
+        "recall": 0.9988358556461001,
+        "f1_score": 0.9983875525707732,
+        "false_positive_rate": 7.114456690744894e-05,
+        "true_negatives": 871403,
+        "false_positives": 62,
+        "false_negatives": 35,
+        "true_positives": 30030
+    }
+}

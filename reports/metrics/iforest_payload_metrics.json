@@ -1,0 +1,44 @@
+{
+    "scenario": "iforest_payload",
+    "threshold": 0.14313634407520318,
+    "persistence_k": 10,
+    "total_windows": 886530,
+    "attack_windows": 8040,
+    "benign_windows": 878490,
+    "error_summary": {
+        "benign_mean_mse": 0.06674379855394363,
+        "attack_mean_mse": 0.067280113697052,
+        "attack_max_mse": 0.15475617349147797
+    },
+    "per_attack": {
+        "payload": {
+            "display_name": "Payload",
+            "attack_windows": 8040,
+            "mean_mse": 0.067280113697052,
+            "raw_recall": 0.0007462686567164179,
+            "persistence_recall": 0.0
+        }
+    },
+    "raw": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.0062827225130890054,
+        "recall": 0.0007462686567164179,
+        "f1_score": 0.0013340744858254586,
+        "false_positive_rate": 0.0010802627235369782,
+        "true_negatives": 877541,
+        "false_positives": 949,
+        "false_negatives": 8034,
+        "true_positives": 6
+    },
+    "persistence_filtered": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "false_positive_rate": 0.0,
+        "true_negatives": 878490,
+        "false_positives": 0,
+        "false_negatives": 8040,
+        "true_positives": 0
+    }
+}

@@ -1,0 +1,44 @@
+{
+    "scenario": "iforest_dos",
+    "threshold": 0.14313634407520318,
+    "persistence_k": 10,
+    "total_windows": 896530,
+    "attack_windows": 10063,
+    "benign_windows": 886467,
+    "error_summary": {
+        "benign_mean_mse": 0.06658819317817688,
+        "attack_mean_mse": 0.2702646553516388,
+        "attack_max_mse": 0.28518205881118774
+    },
+    "per_attack": {
+        "dos": {
+            "display_name": "DoS",
+            "attack_windows": 10063,
+            "mean_mse": 0.2702646553516388,
+            "raw_recall": 0.9979131471728113,
+            "persistence_recall": 0.9970187816754447
+        }
+    },
+    "raw": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.9136566281503048,
+        "recall": 0.9979131471728113,
+        "f1_score": 0.9539279946803458,
+        "false_positive_rate": 0.0010705418250199952,
+        "true_negatives": 885518,
+        "false_positives": 949,
+        "false_negatives": 21,
+        "true_positives": 10042
+    },
+    "persistence_filtered": {
+        "threshold": 0.14313634407520318,
+        "precision": 1.0,
+        "recall": 0.9970187816754447,
+        "f1_score": 0.9985071656050956,
+        "false_positive_rate": 0.0,
+        "true_negatives": 886467,
+        "false_positives": 0,
+        "false_negatives": 30,
+        "true_positives": 10033
+    }
+}

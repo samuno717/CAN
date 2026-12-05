@@ -1,0 +1,79 @@
+{
+    "scenario": "iforest_multi",
+    "threshold": 0.14313634407520318,
+    "persistence_k": 10,
+    "total_windows": 903200,
+    "attack_windows": 46603,
+    "benign_windows": 856597,
+    "error_summary": {
+        "benign_mean_mse": 0.06687945127487183,
+        "attack_mean_mse": 0.1578717976808548,
+        "attack_max_mse": 0.2753848731517792
+    },
+    "per_attack": {
+        "dos": {
+            "display_name": "DoS",
+            "attack_windows": 8063,
+            "mean_mse": 0.26997148990631104,
+            "raw_recall": 0.9976435569887139,
+            "persistence_recall": 0.9965273471412626
+        },
+        "replay": {
+            "display_name": "Replay",
+            "attack_windows": 10063,
+            "mean_mse": 0.0637795701622963,
+            "raw_recall": 0.0013912352181258073,
+            "persistence_recall": 0.0
+        },
+        "payload": {
+            "display_name": "Payload",
+            "attack_windows": 6058,
+            "mean_mse": 0.06593360006809235,
+            "raw_recall": 0.0001650709805216243,
+            "persistence_recall": 0.0
+        },
+        "frequency": {
+            "display_name": "Frequency",
+            "attack_windows": 7613,
+            "mean_mse": 0.1655181497335434,
+            "raw_recall": 0.8834887692105609,
+            "persistence_recall": 0.6445553658216209
+        },
+        "fuzzing": {
+            "display_name": "Fuzzing",
+            "attack_windows": 9124,
+            "mean_mse": 0.21785180270671844,
+            "raw_recall": 0.9915607189829022,
+            "persistence_recall": 0.9890398947829899
+        },
+        "suspension": {
+            "display_name": "Suspension",
+            "attack_windows": 5682,
+            "mean_mse": 0.15690070390701294,
+            "raw_recall": 0.8296374516015488,
+            "persistence_recall": 0.43963393171418513
+        }
+    },
+    "raw": {
+        "threshold": 0.14313634407520318,
+        "precision": 0.96851462305761,
+        "recall": 0.6125356736690771,
+        "f1_score": 0.7504502017692601,
+        "false_positive_rate": 0.0010833565842514041,
+        "true_negatives": 855669,
+        "false_positives": 928,
+        "false_negatives": 18057,
+        "true_positives": 28546
+    },
+    "persistence_filtered": {
+        "threshold": 0.14313634407520318,
+        "precision": 1.0,
+        "recall": 0.5249447460463919,
+        "f1_score": 0.6884770709330632,
+        "false_positive_rate": 0.0,
+        "true_negatives": 856597,
+        "false_positives": 0,
+        "false_negatives": 22139,
+        "true_positives": 24464
+    }
+}

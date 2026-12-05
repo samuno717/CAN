@@ -1,0 +1,44 @@
+{
+    "scenario": "payload",
+    "threshold": 0.04584939947724347,
+    "persistence_k": 10,
+    "total_windows": 886530,
+    "attack_windows": 8040,
+    "benign_windows": 878490,
+    "error_summary": {
+        "benign_mean_mse": 0.018237944692373276,
+        "attack_mean_mse": 0.02044505812227726,
+        "attack_max_mse": 0.07375630736351013
+    },
+    "per_attack": {
+        "payload": {
+            "display_name": "Payload",
+            "attack_windows": 8040,
+            "mean_mse": 0.02044505812227726,
+            "raw_recall": 0.003109452736318408,
+            "persistence_recall": 0.0
+        }
+    },
+    "raw": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.020712510356255178,
+        "recall": 0.003109452736318408,
+        "f1_score": 0.005407159078620094,
+        "false_positive_rate": 0.0013454905576614417,
+        "true_negatives": 877308,
+        "false_positives": 1182,
+        "false_negatives": 8015,
+        "true_positives": 25
+    },
+    "persistence_filtered": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "false_positive_rate": 7.057564684856971e-05,
+        "true_negatives": 878428,
+        "false_positives": 62,
+        "false_negatives": 8040,
+        "true_positives": 0
+    }
+}

@@ -1,0 +1,44 @@
+{
+    "scenario": "dos",
+    "threshold": 0.04584939947724347,
+    "persistence_k": 10,
+    "total_windows": 896530,
+    "attack_windows": 10063,
+    "benign_windows": 886467,
+    "error_summary": {
+        "benign_mean_mse": 0.018302196636795998,
+        "attack_mean_mse": 0.10390537232160568,
+        "attack_max_mse": 5.7216973304748535
+    },
+    "per_attack": {
+        "dos": {
+            "display_name": "DoS",
+            "attack_windows": 10063,
+            "mean_mse": 0.10390537232160568,
+            "raw_recall": 0.9997018781675445,
+            "persistence_recall": 0.9988075126701779
+        }
+    },
+    "raw": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.8904230837316339,
+        "recall": 0.9997018781675445,
+        "f1_score": 0.9419034689387201,
+        "false_positive_rate": 0.001396555088909119,
+        "true_negatives": 885229,
+        "false_positives": 1238,
+        "false_negatives": 3,
+        "true_positives": 10060
+    },
+    "persistence_filtered": {
+        "threshold": 0.04584939947724347,
+        "precision": 0.9893690323850772,
+        "recall": 0.9988075126701779,
+        "f1_score": 0.9940658688557017,
+        "false_positive_rate": 0.00012183194636686983,
+        "true_negatives": 886359,
+        "false_positives": 108,
+        "false_negatives": 12,
+        "true_positives": 10051
+    }
+}
