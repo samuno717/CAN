@@ -1,0 +1,14 @@
+{
+  "ae_lstm": {
+    "threshold": 0.04702753884345293,
+    "percentile": 99.9,
+    "val_windows": 148268,
+    "val_mean": 0.022520506754517555
+  },
+  "iforest": {
+    "threshold": 0.20544405229389712,
+    "percentile": 99.9,
+    "val_windows": 148268,
+    "train_windows": 138430
+  }
+}
