@@ -261,11 +261,11 @@ class LiveCANIDSService:
         loops: str = "1",
         stride: int = 5,
         persistence_k: int = 10,
-        max_batch_size: int = 32,
+        max_batch_size: int = 256,
         flush_interval_ms: float = 50.0,
         metrics_port: int = 8000,
         custom_threshold: float | None = None,
-        torch_threads: int = 2,
+        torch_threads: int = 4,
         alerts_log_path: Path = REPORTS_DIR / "live_alerts.jsonl",
         record: bool = False,
         run_id: str | None = None,
@@ -274,7 +274,7 @@ class LiveCANIDSService:
         idle_exit_s: float = 0.0,
         pacing: bool = True,
         speed: float = 1.0,
-        rcvbuf_bytes: int = 0,
+        rcvbuf_bytes: int = 16 * 1024 * 1024,
     ) -> None:
         self.model_type = model_type
         self.interface = interface
@@ -727,8 +727,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=int(os.getenv("IDS_BATCH_SIZE", "32")),
-        help="Maximum micro-batch size for model inference (default: 32)",
+        default=int(os.getenv("IDS_BATCH_SIZE", "256")),
+        help="Maximum micro-batch size for model inference (default: 256)",
     )
     parser.add_argument(
         "--flush-ms",
@@ -752,8 +752,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--threads",
         type=int,
-        default=int(os.getenv("TORCH_THREADS", "2")),
-        help="Number of CPU threads for PyTorch on Raspberry Pi 5 (default: 2)",
+        default=int(os.getenv("TORCH_THREADS", "4")),
+        help="Number of CPU threads for PyTorch on Raspberry Pi 5 (default: 4)",
     )
 
     # ---- Experiment / measurement options ----
@@ -792,8 +792,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--rcvbuf",
         type=int,
-        default=int(os.getenv("IDS_RCVBUF", "0")),
-        help="Requested SocketCAN receive buffer size in bytes (0 = kernel default, env: IDS_RCVBUF)",
+        default=int(os.getenv("IDS_RCVBUF", str(16 * 1024 * 1024))),
+        help="SocketCAN receive buffer in bytes, capped by net.core.rmem_max (0 = kernel default, env: IDS_RCVBUF)",
     )
     return parser.parse_args()
 
