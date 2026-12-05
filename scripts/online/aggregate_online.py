@@ -129,7 +129,10 @@ def fmt(mean: float, std: float, digits: int = 3) -> str:
 
 
 def detection_table(summary: pd.DataFrame) -> str:
-    s = summary[(summary["speed"] == 1)]
+    # The table compares the models in the setting of the main series: real time and stride 1. Some
+    # scenarios were also run in the performance series; the loop below takes the first matching row,
+    # so sorting makes it the series with more runs and thus the more reliable mean.
+    s = summary[(summary["speed"] == 1) & (summary["stride"] == 1)].sort_values("n_runs", ascending=False, kind="stable")
     lines = [
         "\\begin{table}[htbp]",
         "\\centering",
@@ -186,6 +189,11 @@ def performance_table(summary: pd.DataFrame) -> str:
 
 def plots(runs: pd.DataFrame, events: pd.DataFrame) -> None:
     PLOT_DIR.mkdir(parents=True, exist_ok=True)
+    # Runs that read the log from a file served as a throughput benchmark. Their delays cannot be compared
+    # with the real-time delays of SocketCAN runs, so they would only blur the plots.
+    runs = runs[runs["source"] == "socketcan"]
+    if not events.empty:
+        events = events[events["run_id"].isin(runs["run_id"])]
     base = runs[runs["speed"] == 1]
 
     # 1. Processing lag & inference time per model / stride
@@ -223,7 +231,10 @@ def plots(runs: pd.DataFrame, events: pd.DataFrame) -> None:
     stress = runs[runs["speed"] != 1]
     if not stress.empty:
         fig, ax = plt.subplots(figsize=(7, 4))
-        for (model, stride), g in pd.concat([base, stress]).groupby(["model", "stride"]):
+        # The 1x point has to come from the same scenario as the faster replays, otherwise a difference in
+        # traffic would look like an effect of the speed
+        base_ref = base[base["scenario"].isin(stress["scenario"].unique())]
+        for (model, stride), g in pd.concat([base_ref, stress]).groupby(["model", "stride"]):
             g = g.groupby("speed", as_index=False).agg(fps=("frames_per_s", "mean"), lag=("lag_p95_ms", "mean"))
             ax.plot(g["speed"], g["lag"], marker="o", label=f"{MODEL_LABEL.get(model, model)}, krok={stride}")
         ax.set_xlabel("Przyspieszenie odtwarzania [x]")
