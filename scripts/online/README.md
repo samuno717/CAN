@@ -41,7 +41,15 @@ The script rebuilds the images (so the current weights/thresholds are used), rep
 stops the IDS automatically `IDLE_EXIT_SEC` after the last frame, exports Prometheus data and finally runs
 `evaluate_online.py --all` inside the `can-ids` image.
 
-Optional: `sudo sysctl -w net.core.rmem_max=8388608` and `IDS_RCVBUF=8388608` to enlarge the socket buffer.
+Required before every session (reset on reboot): `sudo sysctl -w net.core.rmem_max=16777216`.
+The IDS requests a 16 MB SocketCAN receive buffer (`IDS_RCVBUF`); with the kernel default (~208 KB) DoS bursts
+overflow the socket and ~0.5% of frames are dropped. `run_experiments.sh` refuses to start in SocketCAN mode
+when `rmem_max` is smaller than `IDS_RCVBUF`. To make it permanent:
+`echo 'net.core.rmem_max=16777216' | sudo tee /etc/sysctl.d/90-can-ids.conf`.
+
+Defaults (`docker-compose.yml`): `IDS_BATCH_SIZE=256`, `TORCH_THREADS=4`, `IDS_FLUSH_MS=50`. Stop other
+CPU-heavy services (desktop `sddm`, other containers) during performance runs, and stop a running script
+with `Ctrl+C`, never `Ctrl+Z` (a suspended `docker compose` keeps spinning on a CPU core).
 
 ## Evaluation (PC)
 
