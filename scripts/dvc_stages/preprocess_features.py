@@ -28,13 +28,11 @@ def main(cfg: DictConfig):
     df = pd.DataFrame(pd.read_csv(PROCESSED_DATA_DIR / cfg.preprocessing.processed_file))
     logger.success("File loaded!")
 
-    # Preprocessing and split
     df_train, df_val, df_test = preprocess_and_split(df, cfg.preprocessing.train_ratio, cfg.preprocessing.val_ratio)
 
-    # Scaling
     df_train, df_val, df_test, bytes_scaler, time_scaler = scale_features(df_train, df_val, df_test)
 
-    # Saving scalers and canonical feature column order
+    # The online IDS rebuilds exactly these features, so it needs the fitted scalers and the column order
     SCALERS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(bytes_scaler, BYTES_SCALER_PATH)
     joblib.dump(time_scaler, TIME_SCALER_PATH)
@@ -42,7 +40,6 @@ def main(cfg: DictConfig):
         json.dump(list(df_train.columns), f, indent=2)
     logger.info(f"Scalers and feature schema saved to: {SCALERS_DIR}")
 
-    # Saving 2D matrix
     FEATURES_DIR.mkdir(parents=True, exist_ok=True)
     np.save(FEATURES_TRAIN_PATH, df_train.values.astype(np.float32))
     np.save(FEATURES_VAL_PATH, df_val.values.astype(np.float32))

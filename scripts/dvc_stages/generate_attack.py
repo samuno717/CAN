@@ -108,6 +108,7 @@ def main(cfg: DictConfig) -> None:
     scenario = str(cfg.attacks.active_scenario).strip().lower()
     raw_log_path = RAW_DATA_DIR / cfg.parsing.raw_file
 
+    # Attacks go only into the test part of the recording, which neither model has seen
     df = load_test_raw_df(
         raw_data=raw_log_path,
         train_ratio=float(cfg.preprocessing.train_ratio),
@@ -118,6 +119,8 @@ def main(cfg: DictConfig) -> None:
     if scenario in ("raw", "clean"):
         logger.info(f"[{scenario}] Exporting clean 15% test split without any injected attacks...")
     elif scenario == "multi":
+        # Steps are applied one after another, so the row numbers of a step refer to the stream already
+        # changed by the steps before it
         for step in cfg.attacks.multi.steps:
             df = apply_attack(df, str(step["type"]), step)
     else:

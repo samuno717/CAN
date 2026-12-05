@@ -21,6 +21,8 @@ def inject_replay_df(
     if duration_rows <= 0 or start_row >= len(work_df):
         return work_df
 
+    # Only unmodified frames are copied, so in the multi scenario a replay never repeats frames
+    # injected by an earlier step
     clean_pool = work_df[work_df["label"] == 0]
     target = target_can_id_hex.strip().upper()
 
@@ -36,6 +38,7 @@ def inject_replay_df(
     live_ts = extract_timestamps(work_df)
     cap_ts = extract_timestamps(captured)
 
+    # The captured block keeps its original spacing and is sent on top of the live traffic, which goes on
     anchor_ts = float(live_ts[min(start_row, len(live_ts) - 1)]) + min_bus_gap
     captured["_ts"] = anchor_ts + (cap_ts - cap_ts[0]) / max(speed_factor, 1e-6)
     captured["label"] = np.int8(REPLAY_LABEL)

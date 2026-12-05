@@ -16,6 +16,7 @@ from tqdm import tqdm
 
 class GPUMonitor:
     def __init__(self, device_idx: int = 0):
+        # Without an NVIDIA driver NVML is missing; training still runs, only without the GPU stats
         try:
             pynvml.nvmlInit()
             self.handle = pynvml.nvmlDeviceGetHandleByIndex(device_idx)
@@ -52,15 +53,20 @@ def train_model(
     max_grad_norm: float = 1.0
 ):
 
-    lr_patience = 15  # Liczba epok bez poprawy przed redukcją
-    lr_factor = 0.5  # Mnożnik (obcięcie o połowę)
-    min_lr = 1e-5  # Bezpieczny próg dolny
-    lr_counter = 0  # Licznik epok bez poprawy
+    # The learning rate is halved after 15 epochs without a better validation loss. Late in a long run a
+    # smaller step lets the loss settle in the minimum instead of jumping around it; min_lr keeps the
+    # step from shrinking to nothing.
+    lr_patience = 15
+    lr_factor = 0.5
+    min_lr = 1e-5
+    lr_counter = 0
 
     logger.info(f"Begin training loop ({epochs} epochs)...")
     global_start_time = time.perf_counter()
     is_cuda = device.type == "cuda"
 
+    # Mixed precision speeds training up on the GPU; GradScaler keeps small float16 gradients from
+    # rounding down to zero
     scaler = torch.amp.GradScaler(device=device.type, enabled=is_cuda)
 
     history = {"train": [], "val": []}
@@ -70,6 +76,8 @@ def train_model(
 
     gpu_mon = GPUMonitor(device_idx=0) if is_cuda else None
 
+    # The first batch loads the CUDA kernels and lets cuDNN pick its algorithms. Done here, this one-off
+    # cost does not inflate the measured time of the first epoch.
     if is_cuda:
         logger.info("Warming up CUDA & cuDNN kernels...")
         model.train()
@@ -84,6 +92,8 @@ def train_model(
         logger.info("Warmup complete. Starting measured training loop.")
 
     for epoch in range(epochs):
+        # CUDA works asynchronously, so perf_counter alone would only measure how long it took to queue
+        # the work; CUDA events show when it really finished
         if is_cuda:
             start_event = torch.cuda.Event(enable_timing=True)
             end_event = torch.cuda.Event(enable_timing=True)
@@ -112,6 +122,8 @@ def train_model(
 
             scaler.scale(loss).backward()
 
+            # Unscaled first, otherwise the norm would include the AMP scale factor. Clipping keeps a single
+            # unlucky batch from throwing the LSTM weights far off.
             scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_grad_norm)
 
@@ -121,6 +133,7 @@ def train_model(
             current_loss = loss.item()
             train_loss_total += current_loss
 
+            # NVML queries take time, so the GPU stats are refreshed only every 30 batches
             if is_cuda and gpu_mon and step % 30 == 0:
                 gpu_stats = gpu_mon.get_stats_str()
 
@@ -157,6 +170,8 @@ def train_model(
         else:
             epoch_duration = time.perf_counter() - epoch_start_time
 
+        # The weights with the lowest validation loss are kept rather than the last ones, so a long run
+        # cannot end with a worse model than it had along the way
         is_best = avg_val_loss < best_val_loss
         if is_best:
             best_val_loss = avg_val_loss

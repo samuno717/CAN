@@ -15,6 +15,7 @@ def main(cfg: DictConfig) -> None:
     feature_mode = str(cfg.iforest.feature_mode)
     n_estimators = int(cfg.iforest.n_estimators)
     max_samples = cfg.iforest.max_samples
+    # max_samples is either 'auto' or a number, and YAML may deliver the number as a string
     if isinstance(max_samples, str) and max_samples.isdigit():
         max_samples = int(max_samples)
 

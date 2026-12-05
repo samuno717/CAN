@@ -29,6 +29,7 @@ def main(cfg: DictConfig) -> None:
     with open(FEATURE_COLUMNS_PATH, "r", encoding="utf-8") as f:
         feature_columns = json.load(f)
 
+    # Scalers and columns of the training data, the same ones the online detector applies to live traffic
     scaled_df = transform_attack_features(
         df=parsed_df,
         bytes_scaler=bytes_scaler,

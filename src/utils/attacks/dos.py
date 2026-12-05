@@ -29,6 +29,8 @@ def inject_dos_df(
     last_ts = float(str(part_before.iloc[-1, 0]).strip("()"))
     next_ts = float(str(part_after.iloc[0, 0]).strip("()"))
 
+    # 0.25 ms per frame is 4000 frames/s, slightly more than a 500 kbit/s bus could carry (about 3900),
+    # so this is an upper estimate of a flooding attack
     t_start = last_ts + physical_delay
     dos_times = t_start + np.arange(dos_rows, dtype=np.float64) * physical_delay
 
@@ -39,6 +41,8 @@ def inject_dos_df(
         "label": np.int8(DOS_LABEL),
     })
 
+    # While the bus is flooded no other frame gets through, so the rest of the traffic is shifted by the
+    # length of the attack instead of being interleaved with it
     time_shift = max(0.0, (float(dos_times[-1]) + physical_delay) - next_ts)
     after_ts = part_after[0].astype(str).str.strip("()").astype(float).to_numpy() + time_shift
     part_after[0] = format_timestamps(after_ts)

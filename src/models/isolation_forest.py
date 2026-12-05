@@ -17,15 +17,16 @@ def extract_iforest_window_features(
     feature_mode: str = "summary",
 ) -> np.ndarray:
     raw_array = np.load(file_path).astype(np.float32)
-    # sliding_window_view on (N, F) with window_shape=(seq_len, F) -> (N - seq_len + 1, 1, seq_len, F)
     windows = sliding_window_view(raw_array, window_shape=seq_len, axis=0)[::stride]
-    # windows shape: (num_windows, F, seq_len) -> transpose to (num_windows, seq_len, F)
-    windows = np.transpose(windows, (0, 2, 1))
+    windows = np.transpose(windows, (0, 2, 1))  # sliding_window_view puts the window axis last
 
     mode = feature_mode.strip().lower()
     if mode == "flatten":
         features = windows.reshape(len(windows), -1)
     elif mode == "summary":
+        # Isolation Forest takes fixed-length vectors and ignores order, so the window is summarised by
+        # four statistics per feature: the One-Hot means give the traffic mix, the delta_t statistics
+        # the timing, and the byte statistics the range and spread of the data
         w_mean = windows.mean(axis=1)
         w_std = windows.std(axis=1)
         w_min = windows.min(axis=1)
@@ -68,6 +69,8 @@ class CANIsolationForest:
             f"(n_estimators={self.model.n_estimators}, max_samples={self.model.max_samples})..."
         )
         self.model.fit(x_train)
+        # score_samples is higher for normal points. Negated and shifted by the training minimum, the score
+        # grows with anomaly and starts at zero, like the reconstruction error of AE-LSTM.
         raw_train_scores = -self.model.score_samples(x_train)
         self.score_offset = float(np.min(raw_train_scores))
         logger.success("IsolationForest training completed!")
@@ -83,7 +86,7 @@ class CANIsolationForest:
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(self, path)
+        joblib.dump(self, path)  # the whole wrapper, so that score_offset and feature_mode are saved too
         logger.success(f"IsolationForest model saved to: {path}")
 
     @staticmethod

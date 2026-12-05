@@ -25,6 +25,7 @@ def parse_can_data(raw_data_file: Path) -> pd.DataFrame:
             if not raw_line:
                 continue
 
+            # candump -l line: "(1700000000.123456) can0 130#08F913801A0100A0"; the interface name is not needed
             raw_line.pop(1)
 
             current_timestamp = float(raw_line[0].strip("()"))
@@ -40,14 +41,16 @@ def parse_can_data(raw_data_file: Path) -> pd.DataFrame:
             raw_payload = raw_line[1].split("#")[1]
             split_payload = [raw_payload[i:i+2] for i in range(0, len(raw_payload), 2)]
             payload = [int(i, 16) for i in split_payload]
+            # Frames shorter than eight bytes are padded, so every frame has the same eight byte features
             payload += [0] * (8 - len(payload))
 
             if can_id in previous_time_for_id:
                 delta_t = current_timestamp - previous_time_for_id[can_id]
             else:
-                delta_t = 0.0
+                delta_t = 0.0  # the first frame of an ID has nothing to be measured from
 
             previous_time_for_id[can_id] = current_timestamp
+            # Timestamps have microsecond resolution; rounding drops the float noise left by the subtraction
             delta_t = round(delta_t, 6)
 
             records.append([current_timestamp, delta_t, can_id] + payload)

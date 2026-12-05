@@ -2,6 +2,10 @@ import torch
 
 
 class FastTensorDataLoader:
+    """Batches by indexing one tensor directly. During training the tensor sits in GPU memory, so no data
+    has to be copied to the card. torch DataLoader assembles every batch from single samples on the CPU,
+    which is much slower for millions of short windows."""
+
     def __init__(self, dataset_tensor, batch_size: int, shuffle: bool = True):
         self.dataset = dataset_tensor
         self.dataset_len = dataset_tensor.size(0)

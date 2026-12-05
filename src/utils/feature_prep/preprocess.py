@@ -7,19 +7,20 @@ def preprocess_and_split(df: pd.DataFrame, train_ratio: float, val_ratio: float)
 
     logger.info("Begin preprocessing and data splitting...")
 
+    # Absolute time differs between recordings and says nothing about the traffic itself
     if "timestamp" in df.columns:
         df = df.drop("timestamp", axis=1)
 
-    # One-Hot Encoding
+    # A CAN ID is a name, not a quantity: as a number, 0x130 would look closer to 0x131 than to 0x002
     df = pd.get_dummies(df, columns=["can_id"], prefix="can_id", dtype=np.float32)
 
     total_len = len(df)
 
-    # Points of split
+    # Chronological split without shuffling: validation and test traffic come after the training traffic,
+    # as they would in a running car, and overlapping windows cannot leak from one part into another
     train_end = int(total_len * train_ratio)
     val_end = int(total_len * (train_ratio + val_ratio))
 
-    # Split
     df_train = df.iloc[:train_end].copy()
     df_val = df.iloc[train_end:val_end].copy()
     df_test = df.iloc[val_end:].copy()

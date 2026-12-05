@@ -10,6 +10,8 @@ from tqdm import tqdm
 
 
 def evaluate_model(model, dataloader, device) -> np.ndarray:
+    """Reconstruction error of every window, averaged over its frames and features. This is the
+    anomaly score of AE-LSTM."""
     logger.info("Evaluating MSE for all windows...")
     model.eval()
     errors = []
@@ -32,6 +34,7 @@ def load_sliding_windows(file_path: Path, seq_len: int, device: torch.device, st
     raw_array = np.load(file_path)
     tensor_2d = torch.from_numpy(raw_array).float().to(device)
 
+    # unfold returns views of a single tensor, so overlapping windows take no extra memory
     windows = tensor_2d.unfold(0, seq_len, stride).transpose(1, 2)
     logger.info(f"Created {windows.shape[0]:,} windows of shape ({seq_len}, {tensor_2d.shape[1]}).")
     return windows

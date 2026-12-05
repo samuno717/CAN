@@ -43,7 +43,8 @@ def main(cfg: DictConfig):
         stride=int(cfg.attacks.eval_stride),  # calibrate on the same stride as test / online IDS
     )
 
-    eval_batch_size = min(int(cfg.training.batch_size), 2048) # temporary for low VRAM
+    # Smaller batches than in training, to fit on a GPU with less memory
+    eval_batch_size = min(int(cfg.training.batch_size), 2048)
     val_loader = FastTensorDataLoader(
         dataset_tensor=val_windows,
         batch_size=eval_batch_size,

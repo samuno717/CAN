@@ -35,6 +35,8 @@ def inject_frequency_anomaly_df(
     target_ifaces = target_frames[1].astype(str).to_numpy()
     target_payloads = target_frames[2].astype(str).to_numpy()
 
+    # Copies of the previous frame are spread evenly up to the next original one, so the ID is sent
+    # freq_multiplier times as often while its content stays plausible
     injected_rows = []
     for i in range(len(target_frames) - 1):
         t_curr = target_ts[i]

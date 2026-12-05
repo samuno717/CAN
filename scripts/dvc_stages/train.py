@@ -23,11 +23,12 @@ from src.utils.trainer import plot_training_loss, train_model
 def set_seed(seed: int = 42):
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed) # CPU operations
+    torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed(seed)
-        torch.cuda.manual_seed_all(seed) # for more than 1 GPU
+        torch.cuda.manual_seed_all(seed)
 
+        # Otherwise cuDNN picks the fastest algorithm on every run, and not all of them are deterministic
         torch.backends.cudnn.deterministic = True
         torch.backends.cudnn.benchmark = False
 

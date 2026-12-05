@@ -129,7 +129,6 @@ def plot_attack_evaluation(
         2, 1, figsize=(16, 10), dpi=300, gridspec_kw={"height_ratios": [1.8, 1.0], "hspace": 0.32}
     )
 
-    # 1. Top panel: Zoomed attack zone
     x_zoom = np.arange(z_start, z_end)
     err_zoom = errors[z_start:z_end]
     cls_zoom = y_true_cls[z_start:z_end]
@@ -172,7 +171,8 @@ def plot_attack_evaluation(
 
     leg = ax_zoom.legend(bbox_to_anchor=(1.015, 1.0), loc="upper left", borderaxespad=0.0, framealpha=0.95)
 
-    # 2. Bottom panel: Downsampled full test stream
+    # The full stream has close to a million windows. Plotting the max and mean of 2000 bins keeps the
+    # file small, and the max keeps short spikes visible.
     n_bins = min(2000, len(errors))
     edges = np.linspace(0, len(errors), n_bins + 1, dtype=int)
     centers = 0.5 * (edges[:-1] + edges[1:])
@@ -196,7 +196,6 @@ def plot_attack_evaluation(
     ax_full.grid(True, linestyle=":", alpha=0.5)
     ax_full.legend(loc="upper right", framealpha=0.92, fontsize=8.8)
 
-    # Summary box on the right
     if metrics is not None:
         raw_m = metrics["raw"]
         pers_m = metrics["persistence_filtered"]

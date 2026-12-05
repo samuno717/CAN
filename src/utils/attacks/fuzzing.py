@@ -51,7 +51,7 @@ def inject_fuzzing_df(
             else:
                 can_id_hex = f"{int(rng.integers(0, 0x800)):03X}"
         else:
-            # Standard 11-bit CAN ID fuzzing (0x000..0x7FF)
+            # Whole 11-bit range: almost every ID drawn is one the vehicle never sends
             can_id_hex = f"{int(rng.integers(0, 0x800)):03X}"
 
         rand_bytes = rng.integers(0, 256, size=8, dtype=np.uint8)

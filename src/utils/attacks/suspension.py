@@ -27,6 +27,9 @@ def inject_suspension_df(
     if len(drop_indices) == 0:
         return work_df
 
+    # The attack is an absence of frames, so there is nothing to label directly. The frames of other IDs
+    # sent during the silence are labelled instead, plus the first frame of the silenced ID afterwards,
+    # whose delta_t spans the whole gap.
     surviving_window_indices = window_slice[~target_mask].index
     work_df.loc[surviving_window_indices, "label"] = np.int8(SUSPENSION_LABEL)
 

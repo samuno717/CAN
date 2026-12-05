@@ -5,7 +5,8 @@ import pandas as pd
 
 
 def load_test_raw_df(raw_data: Path, train_ratio: float = 0.70, val_ratio: float = 0.15) -> pd.DataFrame:
-    """Loads clean CAN frames from the test split without modifying the raw file."""
+    """Test part of the raw recording as candump lines. Attacks are injected only here, into traffic
+    that neither model saw during training or threshold calibration."""
     with open(raw_data, "r", encoding="utf-8") as logfile:
         lines = [line.strip() for line in logfile if line.strip()]
 
@@ -37,10 +38,12 @@ def merge_and_arbitrate(
 
     merged = (
         pd.concat([base_df, injected_df], ignore_index=True)
-        .sort_values("_ts", kind="mergesort")
+        .sort_values("_ts", kind="mergesort")  # stable: frames with equal timestamps keep their order
         .reset_index(drop=True)
     )
 
+    # The bus carries one frame at a time, so a frame closer than min_bus_gap to the previous one has to
+    # wait. 0.2 ms is a little less than the shortest 8-byte frame at 500 kbit/s (about 0.22 ms).
     ts = merged["_ts"].to_numpy(copy=True)
     for i in range(1, len(ts)):
         if ts[i] < ts[i - 1] + min_bus_gap:

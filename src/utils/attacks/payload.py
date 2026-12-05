@@ -68,6 +68,8 @@ def inject_payload_manipulation_df(
     end_row = min(len(work_df), start_row + duration_rows)
     segment_indices = work_df.index[start_row:end_row]
 
+    # Only the data changes. Timestamps, order and number of frames stay as recorded, so the attack
+    # leaves no trace in the timing.
     step_counter = 0
     for idx in segment_indices:
         frame_str = str(work_df.at[idx, 2])
