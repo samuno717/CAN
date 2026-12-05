@@ -11,3 +11,18 @@ notebooks/
 data/processed/processed_data.csv
 data/processed/sample.csv
 data/raw/*.log
+data/hcrl_car_hacking/
+data/*.zip
+data/processed/hcrl/
+data/processed/extra/
+
+# Online IDS runs (large raw recordings); only the aggregated tables are versioned
+reports/online/*
+!reports/online/_aggregate/
+
+# Car-Hacking verification: models and training logs are reproducible
+src/models/hcrl/
+reports/hcrl/**/*.log
+
+# Artifact bundles copied to the Raspberry Pi
+*.tgz
