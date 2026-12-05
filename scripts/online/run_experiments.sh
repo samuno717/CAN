@@ -1,23 +1,19 @@
 #!/usr/bin/env bash
-# =====================================================================================
-#  Automated online IDS experiments on Raspberry Pi 5 (vcan0 + Docker Compose)
+# Series of online IDS runs on the Raspberry Pi 5 (vcan0 + Docker Compose).
 #
-#  For every combination of  STRIDES x SPEEDS x REPS x MODELS x SCENARIOS  it:
-#    1. starts can-ids with recording enabled (RECORD_RUN=1, unique RUN_ID)
-#    2. waits until the model is loaded (Prometheus endpoint up)
-#    3. replays the scenario log once with can-player (canplayer -> vcan0)
-#    4. waits until the IDS stops by itself (IDLE_EXIT_SEC after the last frame)
-#    5. exports Prometheus series of the run and cools the CPU down
-#  Finally it evaluates all new runs (scripts/online/evaluate_online.py).
+# Every combination of STRIDES x SPEEDS x REPS x MODELS x SCENARIOS is one run: can-ids starts with
+# recording on, can-player replays the scenario once on vcan0, the IDS stops by itself IDLE_EXIT_SEC
+# after the last frame and the Prometheus series of the run are exported. At the end all new runs are
+# evaluated with scripts/online/evaluate_online.py. Results go to reports/online/<RUN_ID>/.
 #
-#  Results: reports/online/<RUN_ID>/{config,summary,evaluation}.json, windows.csv.gz, system.csv ...
+# MODE=file makes can-ids read the log itself instead of listening on vcan0. With IDS_PACING=0 it reads
+# as fast as it can, which measures maximum throughput instead of behaviour in real time.
 #
-#  Usage (from the repository root on the Pi):
-#    bash scripts/online/run_experiments.sh
-#    MODELS="ae_lstm" SCENARIOS="multi" REPS=1 bash scripts/online/run_experiments.sh
-#    RUN_TAG=stress SCENARIOS=raw SPEEDS="1 2 4 8" REPS=1 bash scripts/online/run_experiments.sh
-#    RUN_TAG=bench MODE=file IDS_PACING=0 SCENARIOS=raw bash scripts/online/run_experiments.sh
-# =====================================================================================
+# Usage, from the repository root on the Pi:
+#   bash scripts/online/run_experiments.sh
+#   MODELS="ae_lstm" SCENARIOS="multi" REPS=1 bash scripts/online/run_experiments.sh
+#   RUN_TAG=stress SCENARIOS=raw SPEEDS="1 2 4 8" REPS=1 bash scripts/online/run_experiments.sh
+#   RUN_TAG=bench MODE=file IDS_PACING=0 SCENARIOS=raw bash scripts/online/run_experiments.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 # Every "docker compose run" below gets stdin from /dev/null: with the terminal attached as stdin
@@ -28,11 +24,11 @@ SCENARIOS="${SCENARIOS:-raw dos replay payload frequency fuzzing suspension mult
 REPS="${REPS:-1}"
 STRIDES="${STRIDES:-1}"
 SPEEDS="${SPEEDS:-1}"
-MODE="${MODE:-socketcan}"            # socketcan: can-player -> vcan0 -> can-ids | file: can-ids reads the log itself
-IDS_PACING="${IDS_PACING:-1}"        # MODE=file only: 0 = as fast as possible (throughput benchmark)
+MODE="${MODE:-socketcan}"
+IDS_PACING="${IDS_PACING:-1}"
 RUN_TAG="${RUN_TAG:-main}"
 CAN_IFACE="${CAN_IFACE:-vcan0}"
-WITH_MONITORING="${WITH_MONITORING:-1}"   # 1 = keep Prometheus + Grafana running and export series per run
+WITH_MONITORING="${WITH_MONITORING:-1}"
 COOLDOWN_SEC="${COOLDOWN_SEC:-30}"
 IDLE_EXIT_SEC="${IDLE_EXIT_SEC:-5}"
 MAX_RUN_SEC="${MAX_RUN_SEC:-5400}"
@@ -44,7 +40,9 @@ export CAN_IFACE RUN_TAG IDLE_EXIT_SEC METRICS_PORT
 export RECORD_RUN=1 LOOPS=1
 
 LOG_DIR="reports/online/_logs"
-mkdir -p "${LOG_DIR}"   # created by the host user so host-side logs can be written next to root-owned run dirs
+# Has to exist before the first container starts: directories created by the containers belong to root,
+# and the script, running as the host user, could not write its logs into them
+mkdir -p "${LOG_DIR}"
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 
@@ -54,7 +52,8 @@ if [[ "${BUILD}" == "1" ]]; then
 fi
 
 if [[ "${MODE}" == "socketcan" ]]; then
-    # The kernel silently caps SO_RCVBUF at net.core.rmem_max; a too small buffer drops frames during DoS bursts
+    # The kernel quietly caps the socket buffer at rmem_max. With the default value frames are dropped
+    # during DoS bursts, so it is better to stop here than to collect runs with missing frames.
     IDS_RCVBUF="${IDS_RCVBUF:-16777216}"
     RMEM_MAX="$(cat /proc/sys/net/core/rmem_max 2>/dev/null || echo 0)"
     if (( RMEM_MAX < IDS_RCVBUF )); then
@@ -71,7 +70,9 @@ if [[ "${MODE}" == "socketcan" && "${CAN_IFACE}" == vcan* ]]; then
 fi
 
 if [[ "${WITH_MONITORING}" == "1" ]]; then
-    docker compose up -d --no-deps prometheus grafana  # --no-deps: do not start an extra recording can-ids
+    # Prometheus depends on can-ids in docker-compose.yml. Without --no-deps Compose would also start
+    # a can-ids that records a run of its own.
+    docker compose up -d --no-deps prometheus grafana
 fi
 
 wait_for_ids() {
@@ -98,7 +99,6 @@ run_one() {
         wait_for_ids
         timeout "${MAX_RUN_SEC}" docker compose run -T --rm --no-deps can-player < /dev/null > "${LOG_DIR}/${RUN_ID}.player.log" 2>&1 \
             || log "WARN: can-player exited with error (see ${LOG_DIR}/${RUN_ID}.player.log)"
-        # The IDS stops by itself IDLE_EXIT_SEC after the last frame (and writes summary.json)
         if ! timeout $((IDLE_EXIT_SEC + 180)) docker wait can-bus-ids >/dev/null; then
             log "WARN: IDS did not stop by itself - sending SIGTERM"
             docker stop -t 30 can-bus-ids >/dev/null || true
@@ -107,13 +107,13 @@ run_one() {
     fi
 
     if [[ "${WITH_MONITORING}" == "1" ]]; then
-        sleep 3   # let Prometheus finish the last scrape window
+        sleep 3  # the last seconds of the run have to be scraped before the export
         docker compose run -T --rm --no-deps --entrypoint python can-ids \
             scripts/online/export_prometheus.py --run-dir "reports/online/${RUN_ID}" < /dev/null || log "WARN: Prometheus export failed"
     fi
 
     log "<<< ${RUN_ID} done, cooling down ${COOLDOWN_SEC}s"
-    sleep "${COOLDOWN_SEC}"
+    sleep "${COOLDOWN_SEC}"  # a hot CPU slows down its clock, which would distort the timings of the next run
 }
 
 TOTAL=0
@@ -121,7 +121,8 @@ for _ in ${STRIDES}; do for _ in ${SPEEDS}; do for _ in $(seq 1 "${REPS}"); do f
     TOTAL=$((TOTAL + 1)); done; done; done; done; done
 log "Planned runs: ${TOTAL} (models: ${MODELS} | scenarios: ${SCENARIOS} | reps: ${REPS} | strides: ${STRIDES} | speeds: ${SPEEDS} | mode: ${MODE})"
 
-# Repetitions are the outer loop so that slow drifts (temperature, background load) are spread over all configurations
+# Repetitions wrap the model and scenario loops, so each repetition goes once over all of them. Slow drifts
+# (temperature, background load) are then spread over every configuration instead of hitting just one.
 for stride in ${STRIDES}; do
     for speed in ${SPEEDS}; do
         for rep in $(seq 1 "${REPS}"); do

@@ -1,11 +1,11 @@
 """
 Online vs offline consistency check.
 
-Re-computes, with the OFFLINE pipeline (parse_can_data -> transform_attack_features -> model), the anomaly
+Re-computes, with the offline pipeline (parse_can_data -> transform_attack_features -> model), the anomaly
 score of exactly the windows that the online IDS evaluated during a recorded run, and compares the two.
 
   * IDS_SOURCE=file (log timestamps)   -> scores should be practically identical (differences only from
-                                          delta_t clipping / gap reset in StreamingFeatureExtractor)
+                                          the reset after a pause in StreamingFeatureExtractor)
   * IDS_SOURCE=socketcan (vcan0)       -> differences come from real arrival-time jitter of the stream
 
 Usage (PC, needs torch + scikit-learn):

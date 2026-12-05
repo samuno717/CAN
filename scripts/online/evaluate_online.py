@@ -46,7 +46,6 @@ ONLINE_DIR = REPORTS_DIR / "online"
 EVENT_MERGE_GAP_FRAMES = 2000  # label-c frames closer than this belong to the same attack episode
 
 
-# ----------------------------------------------------------------------------- helpers
 def _stats(values: np.ndarray) -> dict:
     values = np.asarray(values, dtype=np.float64)
     values = values[~np.isnan(values)]
@@ -64,7 +63,6 @@ def _stats(values: np.ndarray) -> dict:
     }
 
 
-# ----------------------------------------------------------------------------- ground truth
 def load_ground_truth(scenario: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Returns (labels[int8], log_timestamps[float64], log_can_ids[int]) for the replayed log."""
     scenario = scenario.strip().lower()
@@ -103,7 +101,6 @@ def find_events(labels: np.ndarray) -> list[dict]:
     return sorted(events, key=lambda e: e["start"])
 
 
-# ----------------------------------------------------------------------------- evaluation
 def evaluate_run(run_dir: Path) -> dict:
     with open(run_dir / "config.json", encoding="utf-8") as f:
         cfg = json.load(f)
@@ -124,7 +121,7 @@ def evaluate_run(run_dir: Path) -> dict:
     # Only the first pass over the log is evaluated (LOOPS=1 in experiments)
     win = win[win["end_frame"] <= n_log].reset_index(drop=True)
 
-    # --- alignment: online window end_frame (1-based count) <-> log frame index end_frame-1
+    # end_frame counts received frames from 1, so the window ends at log frame end_frame - 1
     end_idx = win["end_frame"].to_numpy() - 1
     id_match = float(np.mean(log_ids[end_idx] == win["last_can_id"].to_numpy())) if len(win) else 0.0
     alignment = "index"
@@ -164,7 +161,6 @@ def evaluate_run(run_dir: Path) -> dict:
             "mean_score": float(win["score"].to_numpy()[m].mean()),
         }
 
-    # --- event-level detection & detection delay
     t_arr = win["t_arrival"].to_numpy()
     t_scored = win["t_scored"].to_numpy()
     events = find_events(labels)
@@ -189,7 +185,6 @@ def evaluate_run(run_dir: Path) -> dict:
         else:
             ev["delay_frames"] = ev["delay_log_ms"] = ev["delay_wall_ms"] = None
 
-    # --- false alarm onsets outside attack episodes
     onsets = np.flatnonzero(np.diff(np.concatenate([[0], y_alarm])) == 1)
     in_event = np.zeros(len(win), dtype=bool)
     for ev in events:
