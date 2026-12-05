@@ -155,6 +155,8 @@ class RunRecorder:
         self._batches_path = self.run_dir / "batches.csv"
         self._system_path = self.run_dir / "system.csv"
 
+        # Large write buffers: the recorder runs inside the detection loop, and frequent small writes to
+        # the SD card would show up in the measured latency
         self._win_file = open(self._windows_path, "w", newline="", encoding="utf-8", buffering=1 << 20)
         self._win_writer = csv.writer(self._win_file)
         self._win_writer.writerow(WINDOW_COLUMNS)
@@ -188,6 +190,7 @@ class RunRecorder:
                 },
             }
         )
+        # File hashes tie every run to the exact model and threshold it used
         for key in ("weights_path", "threshold_path"):
             p = self.config.get(key)
             if p:
@@ -199,7 +202,6 @@ class RunRecorder:
         self._sampler.start()
         logger.success(f"[RunRecorder] Recording online run '{run_id}' to {self.run_dir}")
 
-    # ------------------------------------------------------------------ timing helpers
     def mark_first_frame(self, perf_ts: float) -> None:
         if self.t0 is None:
             self.t0 = perf_ts
@@ -208,7 +210,6 @@ class RunRecorder:
     def rel(self, perf_ts: float) -> float:
         return perf_ts - (self.t0 if self.t0 is not None else perf_ts)
 
-    # ------------------------------------------------------------------ recording
     def record_batch(
         self,
         end_frames: list[int],
@@ -255,7 +256,6 @@ class RunRecorder:
         self.n_windows += n
         self.n_batches += 1
 
-    # ------------------------------------------------------------------ finalize
     def finalize(self, stats: dict, keep_plain_csv: bool = False) -> Path:
         if self._finalized:
             return self.run_dir / "summary.json"
@@ -267,7 +267,7 @@ class RunRecorder:
         self._win_file.close()
         self._batch_file.close()
 
-        # Compress the per-window log AFTER measurement is finished (does not affect measured overhead)
+        # Compressed only now, so that compression does not add to the load measured during the run
         gz_path = self._windows_path.with_suffix(".csv.gz")
         with open(self._windows_path, "rb") as src, gzip.open(gz_path, "wb", compresslevel=6) as dst:
             shutil.copyfileobj(src, dst, length=1 << 20)

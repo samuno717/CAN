@@ -18,7 +18,7 @@ from src.ids.feature_extractor import StreamingFeatureExtractor, parse_candump_l
 from src.ids.metrics_exporter import IDSMetricsExporter
 from src.ids.run_recorder import RunRecorder
 
-# Linux SocketCAN constants (PF_CAN = 29, AF_CAN = 29, CAN_RAW = 1, SOL_CAN_RAW = 101, CAN_RAW_RECV_OWN_MSGS = 4)
+# Values from linux/can.h, for Python builds that do not export the SocketCAN constants
 AF_CAN = getattr(socket, "AF_CAN", 29)
 CAN_RAW = getattr(socket, "CAN_RAW", 1)
 SOL_CAN_RAW = getattr(socket, "SOL_CAN_RAW", 101)
@@ -44,19 +44,15 @@ def iter_socketcan_frames(
     rcvbuf_bytes: int = 0,
 ) -> Iterator[tuple[float | None, int, list[int]]]:
     """
-    Captures live CAN frames directly from a Linux SocketCAN interface (e.g. vcan0)
-    using Python's built-in raw socket API with high-resolution monotonic timestamps.
-    Yields (None, 0, []) on timeout so the main loop can periodically flush
-    pending windows and update Prometheus metrics.
+    Reads frames from a SocketCAN interface (vcan0 or can0). On a read timeout it yields (None, 0, []),
+    so that the main loop can flush pending windows and update the metrics even when the bus is quiet.
 
-    Timestamps are KERNEL receive times (SO_TIMESTAMPNS, epoch seconds), not the moment Python reads the
-    frame: if the IDS falls behind and frames queue up in the socket, their inter-arrival times (delta_t
-    feature) stay correct. Fallback (no kernel timestamp): time.time() at read.
+    Frames are stamped with the kernel receive time (SO_TIMESTAMPNS), not with the moment Python reads
+    them. When the IDS falls behind and frames wait in the socket queue, their delta_t stays correct;
+    with read times a whole backlog would look like a burst of frames 0 ms apart.
 
-    socket_stats (optional dict) is updated in place with:
-      - 'rx_dropped':   frames dropped by the kernel because the socket receive queue was full
-                        (SO_RXQ_OVFL); > 0 means the IDS did not keep up with the bus
-      - 'rcvbuf_bytes': effective socket receive buffer size
+    socket_stats is filled in place. rx_dropped counts frames the kernel dropped on a full receive queue
+    (SO_RXQ_OVFL), so a value above zero means that the IDS did not keep up with the bus.
     """
     if socket_stats is None:
         socket_stats = {}
@@ -70,7 +66,7 @@ def iter_socketcan_frames(
         pass
     if rcvbuf_bytes > 0:
         try:
-            # Kernel caps this at net.core.rmem_max (raise it on the host with sysctl if needed)
+            # The kernel silently caps this at net.core.rmem_max, see scripts/online/README.md
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, rcvbuf_bytes)
         except OSError as exc:
             logger.warning(f"Could not set SO_RCVBUF={rcvbuf_bytes}: {exc}")
@@ -92,7 +88,7 @@ def iter_socketcan_frames(
     sock.settimeout(0.05)
     anc_size = (socket.CMSG_SPACE(4) + socket.CMSG_SPACE(16)) if hasattr(socket, "CMSG_SPACE") else 0
 
-    # Wait until interface is brought up by host or can-player container
+    # The IDS may start before can-player has created vcan0, so it waits for the interface instead of failing
     bound = False
     while not bound and not stop_flag[0]:
         try:
@@ -137,7 +133,8 @@ def iter_socketcan_frames(
             ts = kernel_ts if kernel_ts is not None else time.time()
             raw_id, dlc, data_bytes = struct.unpack(CAN_FRAME_FMT, raw_packet[:CAN_FRAME_SIZE])
 
-            # Ignore error or remote request frames
+            # Error and remote frames carry no data bytes, so they cannot be turned into the features the
+            # models were trained on
             if raw_id & (CAN_ERR_FLAG | CAN_RTR_FLAG):
                 continue
 
@@ -195,12 +192,10 @@ def iter_log_replay_frames(
     speed: float = 1.0,
 ) -> Iterator[tuple[float | None, int, list[int]]]:
     """
-    Streams CAN frames directly from a candump .log file with accurate inter-frame timing.
-    Useful for direct replay testing or benchmarking when SocketCAN is bypassed.
-
-    realtime_pacing=False streams frames as fast as possible (pure processing throughput benchmark).
-    speed > 1 accelerates paced replay. Yielded timestamps are always the ORIGINAL log timestamps,
-    so features (delta_t) are identical to the offline pipeline.
+    Reads frames straight from a candump log, bypassing SocketCAN. With realtime_pacing the frames come
+    at their recorded pace (or speed times faster), without it as fast as possible, which measures pure
+    processing throughput. The yielded timestamps are always the recorded ones, so delta_t is the same
+    as in the offline pipeline at any pace.
     """
     speed = max(1e-6, float(speed))
     if stop_flag is None:
@@ -235,6 +230,8 @@ def iter_log_replay_frames(
                         target_elapsed = (log_ts - first_log_ts) / speed
                         actual_elapsed = time.perf_counter() - first_wall_ts
                         wait_s = target_elapsed - actual_elapsed
+                        # sleep() is imprecise for very short waits, so those are skipped. The target time
+                        # is counted from the start of the pass, so a later frame makes up for it.
                         if wait_s > 0.002:
                             time.sleep(wait_s)
 
@@ -243,12 +240,11 @@ def iter_log_replay_frames(
 
 class LiveCANIDSService:
     """
-    Main Real-Time CAN IDS Coordinator:
-      - Ingests frames from SocketCAN (`vcan0`/`can0`) or candump log replay
-      - Maintains O(1) sliding window ring buffer (`seq_len=64`)
-      - Evaluates windows in micro-batches (`max_batch_size` or `flush_interval_ms`)
-      - Applies persistence filter (`k=10`) and logs intrusion incidents
-      - Publishes live metrics to Prometheus for Grafana visualization
+    Online detection loop. Frames from SocketCAN or from a log go through the streaming feature extractor,
+    every stride-th full window is queued, and the queue is scored as one batch once it reaches
+    max_batch_size or flush_interval_ms has passed. Scoring windows one by one would take a separate
+    model call per window, far more than one call per batch; the flush interval caps the delay that
+    batching adds. Alarms go through the persistence filter and are logged as incidents.
     """
 
     def __init__(
@@ -310,7 +306,6 @@ class LiveCANIDSService:
             interface=interface if source_mode == "socketcan" else f"file:{scenario}",
         )
 
-        # Incident tracking state
         self.incident_count: int = 0
         self.active_incident_start_ts: float | None = None
         self.active_incident_start_frame: int = 0
@@ -320,7 +315,6 @@ class LiveCANIDSService:
         self.total_windows_evaluated: int = 0
         self.last_heartbeat_log_ts: float = time.perf_counter()
 
-        # Optional experiment recorder (per-window log + system metrics + summary)
         self.recorder: RunRecorder | None = None
         if record:
             if not run_id:
@@ -420,7 +414,6 @@ class LiveCANIDSService:
                 self.active_incident_windows += 1
                 self.active_incident_peak_score = max(self.active_incident_peak_score, score)
 
-            # Transition: Normal -> Confirmed Intrusion Alarm
             if not was_in_alarm and is_alarm:
                 self.incident_count += 1
                 self.exporter.c_incidents_total.inc()
@@ -446,7 +439,6 @@ class LiveCANIDSService:
                     },
                 )
 
-            # Transition: Confirmed Intrusion Alarm -> Normal
             elif was_in_alarm and not is_alarm:
                 duration_s = (
                     time.time() - self.active_incident_start_ts
@@ -597,14 +589,14 @@ class LiveCANIDSService:
 
                 now = time.perf_counter()
 
-                # Heartbeat tick when socket timed out waiting for frames
                 if ts is None:
                     if (now - last_flush_ts) >= self.flush_interval_s:
                         _flush()
                         new_frames_since_flush = 0
                         new_unknown_since_flush = 0
                         last_flush_ts = time.perf_counter()
-                    # Experiment mode: stop automatically once the replayed stream has finished
+                    # In experiments the IDS stops by itself once the replay is over, and run_experiments.sh
+                    # waits for exactly that to end the run
                     if (
                         self.idle_exit_s > 0
                         and last_frame_wall is not None
@@ -618,7 +610,8 @@ class LiveCANIDSService:
                 last_frame_wall = now
                 arrival = now
                 if self.source_mode != "file":
-                    # ts is the kernel receive time (epoch): subtract the time the frame waited in the socket queue
+                    # ts is the kernel receive time. Going back by the time the frame waited in the socket
+                    # queue makes the measured latency include that wait.
                     arrival = now - max(0.0, time.time() - ts)
                 if self.recorder is not None:
                     self.recorder.mark_first_frame(arrival)
@@ -629,6 +622,7 @@ class LiveCANIDSService:
                     new_unknown_since_flush += 1
 
                 frame_idx = self.extractor.total_frames
+                # Same window positions as offline, where window i ends at frame seq_len + i * stride
                 if self.extractor.is_ready() and ((frame_idx - self.extractor.seq_len) % self.stride == 0):
                     pending_windows.append(self.extractor.get_current_window())
                     pending_frame_indices.append(frame_idx)
@@ -639,11 +633,11 @@ class LiveCANIDSService:
                     _flush()
                     new_frames_since_flush = 0
                     new_unknown_since_flush = 0
-                    # Measured AFTER inference: with 'now' (taken before the flush) a flush slower than
-                    # flush_interval made every following frame trigger a new flush with a batch of 1 window
+                    # Taken after the flush, not before it: when a flush took longer than flush_interval, the
+                    # earlier time made every following frame start another flush with a single window
                     last_flush_ts = time.perf_counter()
 
-            # Final flush on shutdown
+            # Windows still queued when the stream ends would otherwise never be scored
             if pending_windows or new_frames_since_flush > 0:
                 _flush()
         finally:
@@ -756,7 +750,7 @@ def parse_args() -> argparse.Namespace:
         help="Number of CPU threads for PyTorch on Raspberry Pi 5 (default: 4)",
     )
 
-    # ---- Experiment / measurement options ----
+    # Options used by the recorded experiments
     parser.add_argument(
         "--record",
         action="store_true",

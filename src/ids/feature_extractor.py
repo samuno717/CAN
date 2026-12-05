@@ -11,13 +11,9 @@ from config import BYTES_SCALER_PATH, FEATURE_COLUMNS_PATH, TIME_SCALER_PATH
 
 class StreamingFeatureExtractor:
     """
-    Stateful O(1) feature extractor and sliding window ring buffer for real-time CAN bus streams.
-
-    Converts incoming (timestamp, can_id, payload_bytes) frames into the exact 26-dimensional
-    scaled feature vector used during model training:
-      - index 0:     scaled delta_t (per-ECU inter-arrival time)
-      - index 1..8:  scaled byte1..byte8 (payload bytes 0..255)
-      - index 9..25: 17 one-hot encoded known ECU arbitration IDs
+    Streaming version of the offline feature pipeline. Every frame becomes the same 26-value vector the
+    models were trained on (scaled delta_t, eight scaled data bytes, One-Hot of the 17 known IDs) at a
+    constant cost per frame, and the last seq_len vectors form the current window.
     """
 
     def __init__(
@@ -36,14 +32,14 @@ class StreamingFeatureExtractor:
 
         self.num_features = len(self.feature_columns)
 
-        # Extract linear scaling parameters: scaled = x * scale_ + min_
+        # MinMaxScaler.transform is just x * scale_ + min_. Doing it by hand avoids the overhead of a
+        # sklearn call for every single frame.
         self.time_scale = float(time_scaler.scale_[0])
         self.time_min = float(time_scaler.min_[0])
 
         self.bytes_scale = np.asarray(bytes_scaler.scale_, dtype=np.float32)
         self.bytes_min = np.asarray(bytes_scaler.min_, dtype=np.float32)
 
-        # Map known CAN IDs (int) -> feature column index (9..25)
         self.can_id_to_col_idx: dict[int, int] = {}
         for idx, col_name in enumerate(self.feature_columns):
             if col_name.startswith("can_id_"):
@@ -79,7 +75,9 @@ class StreamingFeatureExtractor:
         Processes a single CAN frame, updates the ring buffer, and returns:
           (feature_vector_26d, raw_delta_t, is_known_ecu)
         """
-        # Detect stream loop reset or long bus pause (> 0.5s gap on whole bus)
+        # A timestamp going back means that the replayed log started over, and a pause of over 0.5 s on the
+        # whole bus means that the traffic was interrupted. Either way the stored per-ID times would give
+        # meaningless delta_t values, so they are dropped.
         if self.last_global_timestamp is not None and (
             timestamp < self.last_global_timestamp or (timestamp - self.last_global_timestamp) > 0.5
         ):
@@ -94,11 +92,9 @@ class StreamingFeatureExtractor:
 
         vec = np.zeros(self.num_features, dtype=np.float32)
 
-        # 0: scaled delta_t - identical to the offline pipeline (no clipping; long bus pauses are handled
-        #    by the per-ID state reset above, stream loop restarts by the timestamp-decrease check)
+        # Not clipped, as in the offline pipeline
         vec[0] = np.float32(delta_t * self.time_scale + self.time_min)
 
-        # 1..8: scaled payload bytes (padded with zeros if DLC < 8)
         n_bytes = min(len(payload_bytes), 8)
         if n_bytes > 0:
             raw_b = np.fromiter(payload_bytes[:n_bytes], dtype=np.float32, count=n_bytes)
@@ -111,7 +107,7 @@ class StreamingFeatureExtractor:
 
         vec[1:9] = raw_b * self.bytes_scale + self.bytes_min
 
-        # 9..25: one-hot CAN ID
+        # An unknown ID gets no One-Hot bit at all, exactly as after reindex in the offline pipeline
         col_idx = self.can_id_to_col_idx.get(can_id)
         is_known = col_idx is not None
         if is_known:

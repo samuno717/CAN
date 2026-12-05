@@ -8,9 +8,9 @@ import psutil
 
 class IDSMetricsExporter:
     """
-    Prometheus metrics exporter for the Real-Time CAN IDS.
-    Exposes anomaly scores, alarm state, persistence streaks, feature error decomposition,
-    and Raspberry Pi 5 hardware/inference benchmarks.
+    Prometheus metrics of the online IDS, shown live in Grafana: scores and alarm state, errors per
+    feature group and the load on the Raspberry Pi. The recorded runs do not depend on them; they make
+    it possible to watch a run as it happens.
     """
 
     def __init__(
@@ -31,6 +31,7 @@ class IDSMetricsExporter:
 
         self.cpu_count = max(1, psutil.cpu_count() or 1)
         self.process = psutil.Process()
+        # The first cpu_percent() call only starts the measurement and returns 0
         self.process.cpu_percent(interval=None)
         psutil.cpu_percent(interval=None)
 
@@ -201,7 +202,7 @@ class IDSMetricsExporter:
     ) -> None:
         now = time.perf_counter()
         if (now - self.hold_reset_ts) >= 1.05:
-            # Start fresh 1-second peak-hold interval
+            # 1.05 s rather than 1 s, so that a peak is not dropped before Prometheus has scraped it
             self.held_batch_max = batch_max_score
             self.held_latest_score = latest_score
             self.held_timing_err = timing_err
@@ -251,6 +252,8 @@ class IDSMetricsExporter:
             self.last_rate_ts = now
 
             try:
+                # psutil gives process CPU as a percentage of one core; divided by the core count it can be
+                # compared with the system-wide value
                 proc_cpu_norm = self.process.cpu_percent(interval=None) / self.cpu_count
                 self.g_cpu_percent.set(proc_cpu_norm)
                 self.g_sys_cpu_percent.set(psutil.cpu_percent(interval=None))

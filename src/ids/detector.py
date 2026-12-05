@@ -124,7 +124,8 @@ class IDSDetector:
             self.ae_model.load_state_dict(state_dict)
             self.ae_model.eval()
 
-            # Warmup pass for accurate latency measurement on rpi CPU
+            # The first forward pass allocates buffers and is much slower than the rest. Done here, it stays
+            # out of the measured latency of the first batch.
             with torch.no_grad():
                 dummy = torch.zeros((1, seq_len, num_features), dtype=torch.float32, device=self.device)
                 _ = self.ae_model(dummy)
@@ -139,8 +140,11 @@ class IDSDetector:
             self.threshold = float(custom_threshold) if custom_threshold is not None else default_thresh
 
             self.iforest_model = CANIsolationForest.load(iforest_weights_path)
+            # Online batches are small, and starting worker processes for each of them would cost more
+            # than it saves
             self.iforest_model.model.n_jobs = 1
 
+            # Same warm-up as for AE-LSTM
             dummy_feat = np.zeros((1, num_features * 4), dtype=np.float32)
             _ = self.iforest_model.score_windows(dummy_feat)
 
@@ -164,6 +168,8 @@ class IDSDetector:
                 recon = self.ae_model(tensor_in)
                 sq_err = (recon - tensor_in) ** 2  # [B, seq_len, 26]
 
+                # Errors of the feature groups go to Grafana, to show whether an alarm comes from timing,
+                # data or IDs
                 scores = torch.mean(sq_err, dim=(1, 2)).cpu().numpy()
                 timing_err = torch.mean(sq_err[:, :, 0], dim=1).cpu().numpy()
                 payload_err = torch.mean(sq_err[:, :, 1:9], dim=(1, 2)).cpu().numpy()
@@ -182,6 +188,8 @@ class IDSDetector:
                 feats = windows_3d.reshape(batch_size, -1).astype(np.float32)
 
             scores = self.iforest_model.score_windows(feats)
+            # Isolation Forest has no per-feature error, so the spread of each group within the window
+            # stands in for it on the dashboard
             timing_err = w_std[:, 0].astype(np.float32)
             payload_err = w_std[:, 1:9].mean(axis=1).astype(np.float32)
             id_err = w_std[:, 9:].mean(axis=1).astype(np.float32)
@@ -199,6 +207,8 @@ class IDSDetector:
         )
 
     def update_persistence(self, score: float) -> tuple[bool, bool, int]:
+        """Incremental version of apply_persistence_filter: the alarm starts with the k-th exceeding window
+        in a row and ends with the first window below the threshold."""
         is_raw = bool(score > self.threshold)
         if is_raw:
             self.consecutive_anomalies += 1
