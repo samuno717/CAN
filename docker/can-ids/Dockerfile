@@ -5,14 +5,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/workspace
 
-# lightweight system libraries and SocketCAN utilities
+# libgomp1 is the OpenMP runtime used by scikit-learn
 RUN apt-get update && apt-get install -y --no-install-recommends \
     can-utils \
     iproute2 \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# CPU-optimized PyTorch and IDS dependencies
+# CPU-only PyTorch index: the Pi has no GPU, so CUDA builds would only make the image bigger
 RUN pip install --no-cache-dir \
     --extra-index-url https://download.pytorch.org/whl/cpu \
     "numpy<2.0.0" \
@@ -28,7 +28,8 @@ RUN pip install --no-cache-dir \
 
 WORKDIR /workspace
 
-# Copy project configuration, source code, trained weights, scalers, and thresholds
+# Weights, scalers and thresholds are baked into the image, so a run always uses the model the image was
+# built with; run_experiments.sh rebuilds the image before every series
 COPY config.py params.yaml /workspace/
 COPY src/ /workspace/src/
 COPY reports/metrics/threshold.json /workspace/reports/metrics/threshold.json

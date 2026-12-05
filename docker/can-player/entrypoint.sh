@@ -73,7 +73,6 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# 1. Resolve candump log file path
 if [[ -n "${CUSTOM_LOG_PATH}" ]]; then
     LOG_FILE="${CUSTOM_LOG_PATH}"
 else
@@ -82,7 +81,8 @@ else
             if [[ -f "/workspace/data/processed/attacks/raw_attack.log" ]]; then
                 LOG_FILE="/workspace/data/processed/attacks/raw_attack.log"
             else
-                # Fallback: slice the last 15% (test split = 886,593 frames) of the raw candump file
+                # Without the pipeline output the test split is cut from the raw log: its last 15%,
+                # i.e. 886 593 frames
                 RAW_SRC=$(find /workspace/data/raw -maxdepth 1 -name "candump-*.log" | sort | tail -n 1)
                 LOG_FILE="/tmp/test_split_clean.log"
                 echo "[INFO] Extracting 15% test split (last 886,593 frames) from ${RAW_SRC}..."
@@ -106,7 +106,7 @@ if [[ -z "${LOG_FILE}" || ! -f "${LOG_FILE}" ]]; then
     exit 1
 fi
 
-# 2. Setup virtual CAN interface (if using vcan* and not skipped)
+# The container can create vcan0 itself (NET_ADMIN), so a series also starts on a freshly booted Pi
 if [[ "${SKIP_VCAN_SETUP}" != "1" && "${CAN_IFACE}" == vcan* ]]; then
     if ! ip link show "${CAN_IFACE}" >/dev/null 2>&1; then
         echo "[INFO] Interface '${CAN_IFACE}' does not exist. Creating virtual CAN interface..."
@@ -126,7 +126,7 @@ fi
 
 if [[ "${SPEED}" != "1" && "${SPEED}" != "1.0" ]]; then
     SCALED_FILE="/tmp/speed_${SCENARIO,,}.log"
-    # Keep relative timing only (canplayer uses timestamp differences), divided by SPEED
+    # canplayer only uses differences between timestamps, so the scaled log may start at an arbitrary 1000 s
     awk -v s="${SPEED}" '{
         ts = substr($1, 2, length($1) - 2) + 0.0;
         if (NR == 1) t0 = ts;
@@ -157,7 +157,7 @@ if [[ "${START_DELAY_SEC}" -gt 0 ]]; then
     sleep "${START_DELAY_SEC}"
 fi
 
-# do not pass '-x' (this disables local SocketCAN loopback to other processes on the host)
+# No -x: it turns off local loopback, and can-ids listening on the same host would receive nothing
 CANPLAYER_ARGS=("-I" "${PLAY_FILE}" "-l" "${LOOPS}")
 if [[ "${VERBOSE}" == "1" ]]; then
     CANPLAYER_ARGS+=("-v")
