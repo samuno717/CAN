@@ -6,7 +6,6 @@ SCENARIO="${SCENARIO:-multi}"
 CAN_IFACE="${CAN_IFACE:-vcan0}"
 LOG_IFACE="${LOG_IFACE:-can0}"
 LOOPS="${LOOPS:-1}"                         # Default '1' for full pass of the test dataset ('i' for infinite loop)
-GAP_MS="${GAP_MS:-1}"                       # Timestamp gap mode (-g) or default timing
 VERBOSE="${VERBOSE:-0}"                     # Set to '1' to print every sent frame (-v)
 SKIP_VCAN_SETUP="${SKIP_VCAN_SETUP:-0}"
 CUSTOM_LOG_PATH="${CUSTOM_LOG_PATH:-}"
