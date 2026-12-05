@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\caption{Skuteczność detekcji w trybie online (Raspberry Pi 5, vcan0, filtr persystencji)}
+\label{tab:online_detection}
+\begin{tabular}{llcccc}
+\hline
+Scenariusz & Model & Precision & Recall & F1 & Fałszywe alarmy/h \\
+\hline
+Brak ataku & AE-LSTM & 0,000 & 0,000 & 0,000 & 54,89 \\
+Brak ataku & Isolation Forest & 0,000 & 0,000 & 0,000 & 0,00 \\
+DoS & AE-LSTM & 0,989 & 0,999 & 0,994 & 54,89 \\
+DoS & Isolation Forest & 1,000 & 0,997 & 0,999 & 0,00 \\
+Replay & AE-LSTM & 0,998 & 0,999 & 0,999 & 55,83 \\
+Replay & Isolation Forest & 0,000 & 0,000 & 0,000 & 0,00 \\
+Payload & AE-LSTM & 0,000 & 0,000 & 0,000 & 61,54 \\
+Payload & Isolation Forest & 0,000 & 0,000 & 0,000 & 0,00 \\
+Frequency & AE-LSTM & 0,995 & 0,998 & 0,996 & 61,54 \\
+Frequency & Isolation Forest & 1,000 & 0,379 & 0,549 & 0,00 \\
+Fuzzing & AE-LSTM & 0,995 & 0,998 & 0,997 & 49,30 \\
+Fuzzing & Isolation Forest & 1,000 & 0,990 & 0,995 & 0,00 \\
+Suspension & AE-LSTM & 0,992 & 0,997 & 0,994 & 55,39 \\
+Suspension & Isolation Forest & 1,000 & 0,558 & 0,716 & 0,00 \\
+Multi-attack & AE-LSTM & 0,996 $\pm$ 0,000 & 0,862 $\pm$ 0,000 & 0,924 $\pm$ 0,000 & 56,78 \\
+Multi-attack & Isolation Forest & 1,000 & 0,526 $\pm$ 0,001 & 0,689 $\pm$ 0,000 & 0,00 \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Wydajność systemu IDS na Raspberry Pi 5 (średnia ze wszystkich scenariuszy)}
+\label{tab:online_performance}
+\begin{tabular}{lccccccc}
+\hline
+Model & Krok & Inferencja [ms/okno] & Opóźn. p95 [ms] & Opóźn. p99 [ms] & CPU [\% rdzenia] & RAM [MiB] & Okna/s \\
+\hline
+AE-LSTM & 1 & 0,413 & 249,8 & 863,9 & 251,1 & 443 & 1498 \\
+AE-LSTM & 5 & 0,565 & 68,6 & 82,9 & 68,4 & 419 & 300 \\
+Isolation Forest & 1 & 0,181 & 88,8 & 91,8 & 37,2 & 405 & 1498 \\
+Isolation Forest & 5 & 0,822 & 83,2 & 85,9 & 29,7 & 397 & 300 \\
+\hline
+\end{tabular}
+\end{table}
