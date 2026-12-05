@@ -1,0 +1,215 @@
+{
+  "models": {
+    "dos_0x002_sanity": {
+      "ae_lstm": {
+        "precision": 0.9893690323850772,
+        "recall": 0.9988075126701779,
+        "f1": 0.9940658688557017,
+        "fpr": 0.00012183194636686983,
+        "f1_raw": 0.9419034689387201,
+        "median_score_attack": 0.07441498339176178,
+        "median_score_benign": 0.017420373857021332,
+        "threshold": 0.04584939947724347
+      },
+      "iforest": {
+        "precision": 1.0,
+        "recall": 0.9970187816754447,
+        "f1": 0.9985071656050956,
+        "fpr": 0.0,
+        "f1_raw": 0.9539279946803458,
+        "median_score_attack": 0.270924836397171,
+        "median_score_benign": 0.0655774474143982,
+        "threshold": 0.14313634407520318
+      }
+    },
+    "dos_0x000": {
+      "ae_lstm": {
+        "precision": 0.9893627499261302,
+        "recall": 0.9982112690052668,
+        "f1": 0.9937673130193906,
+        "fpr": 0.00012183194636686983,
+        "f1_raw": 0.9416061812221962,
+        "median_score_attack": 0.05014372244477272,
+        "median_score_benign": 0.017420373857021332,
+        "threshold": 0.04584939947724347
+      },
+      "iforest": {
+        "precision": 1.0,
+        "recall": 0.9969194077312928,
+        "f1": 0.9984573276934561,
+        "fpr": 0.0,
+        "f1_raw": 0.9538783071296253,
+        "median_score_attack": 0.2731606960296631,
+        "median_score_benign": 0.0655774474143982,
+        "threshold": 0.14313634407520318
+      }
+    }
+  },
+  "whitelist": {
+    "own_test_benign": {
+      "frames_unknown_id": 0,
+      "windows": 886530,
+      "attack_windows": 0,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_dos_0x000": {
+      "frames_unknown_id": 10000,
+      "windows": 896530,
+      "attack_windows": 10063,
+      "alarm_windows": 10063,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_dos": {
+      "frames_unknown_id": 0,
+      "windows": 896530,
+      "attack_windows": 10063,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_replay": {
+      "frames_unknown_id": 0,
+      "windows": 901530,
+      "attack_windows": 30065,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_payload": {
+      "frames_unknown_id": 0,
+      "windows": 886530,
+      "attack_windows": 8040,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_frequency": {
+      "frames_unknown_id": 0,
+      "windows": 888606,
+      "attack_windows": 10106,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_fuzzing": {
+      "frames_unknown_id": 3476,
+      "windows": 890030,
+      "attack_windows": 12740,
+      "alarm_windows": 12740,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_suspension": {
+      "frames_unknown_id": 0,
+      "windows": 886009,
+      "attack_windows": 7552,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "own_multi": {
+      "frames_unknown_id": 2473,
+      "windows": 903200,
+      "attack_windows": 46603,
+      "alarm_windows": 9124,
+      "precision": 1.0,
+      "recall": 0.19578138746432633,
+      "f1": 0.32745347856514795,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "hcrl_normal_test": {
+      "frames_unknown_id": 0,
+      "windows": 148268,
+      "attack_windows": 0,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "hcrl_other_benign": {
+      "frames_unknown_id": 0,
+      "windows": 891005,
+      "attack_windows": 0,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "hcrl_dos": {
+      "frames_unknown_id": 587521,
+      "windows": 2774640,
+      "attack_windows": 1096395,
+      "alarm_windows": 1096395,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "hcrl_fuzzy": {
+      "frames_unknown_id": 485710,
+      "windows": 2947729,
+      "attack_windows": 1300600,
+      "alarm_windows": 1300547,
+      "precision": 0.9999984621855266,
+      "recall": 0.9999577118253113,
+      "f1": 0.9999780865902619,
+      "fpr": 1.2142339792450986e-06,
+      "false_positive_windows": 2
+    },
+    "hcrl_gear": {
+      "frames_unknown_id": 0,
+      "windows": 3552011,
+      "attack_windows": 1903541,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    },
+    "hcrl_rpm": {
+      "frames_unknown_id": 0,
+      "windows": 3730571,
+      "attack_windows": 2080152,
+      "alarm_windows": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "false_positive_windows": 0
+    }
+  }
+}
