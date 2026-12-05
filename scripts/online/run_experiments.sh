@@ -71,7 +71,7 @@ if [[ "${MODE}" == "socketcan" && "${CAN_IFACE}" == vcan* ]]; then
 fi
 
 if [[ "${WITH_MONITORING}" == "1" ]]; then
-    docker compose up -d prometheus grafana
+    docker compose up -d --no-deps prometheus grafana  # --no-deps: do not start an extra recording can-ids
 fi
 
 wait_for_ids() {
